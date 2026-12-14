@@ -1,0 +1,29 @@
+services:
+  practica-bajo:
+    build: .
+    image: practica-bajo:latest
+    container_name: practica-bajo
+    ports:
+      # Puerto libre en TrueNAS (3080 está usado por Zipline)
+      - "30180:3000"
+    environment:
+      - NODE_ENV=production
+      - DATA_DIR=/data
+      - TZ=America/Argentina/Buenos_Aires
+    volumes:
+      # En TrueNAS SCALE podés apuntar esto a tu dataset, por ej:
+      # - /mnt/tu-pool/apps/practica-bajo/data:/data
+      - ./data:/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
